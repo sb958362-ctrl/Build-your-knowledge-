@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Build Your Knowledge — MCQ পরীক্ষা</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Bengali:wght@500;600;700&family=Hind+Siliguri:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0D1117;
+    --surface: #141A24;
+    --surface-2: #1B2330;
+    --border: #2A3342;
+    --text: #E7E9ED;
+    --text-muted: #8B96A5;
+    --accent: #C9A227;
+    --accent-soft: rgba(201,162,39,0.14);
+    --accent-bright: #E0BC4E;
+    --correct: #3FB68B;
+    --correct-soft: rgba(63,182,139,0.14);
+    --wrong: #D9695C;
+    --wrong-soft: rgba(217,105,92,0.14);
+    --radius: 14px;
+  }
+  *{ box-sizing: border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Hind Siliguri', sans-serif;
+    min-height: 100vh;
+    background-image:
+      radial-gradient(circle at 15% 0%, rgba(201,162,39,0.06), transparent 45%),
+      radial-gradient(circle at 85% 100%, rgba(63,182,139,0.05), transparent 45%);
+  }
+  .wrap{
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+  }
+  header.site{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    margin-bottom: 36px;
+  }
+  .seal{
+    width:48px; height:48px;
+    border-radius:50%;
+    border:1.5px solid var(--accent);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'IBM Plex Mono', monospace;
+    font-weight:600;
+    color:var(--accent);
+    font-size:15px;
+    flex-shrink:0;
+    background: var(--accent-soft);
+    letter-spacing:0.5px;
+  }
+  .brand-text .title{
+    font-family:'Noto Serif Bengali', serif;
+    font-weight:600;
+    font-size:21px;
+    letter-spacing:0.2px;
+  }
+  .brand-text .sub{
+    font-size:12.5px;
+    color:var(--text-muted);
+    letter-spacing:1px;
+    margin-top:2px;
+  }
+
+  /* ---------- SUBJECT SELECT ---------- */
+  #screen-select .lede{
+    font-family:'Noto Serif Bengali', serif;
+    font-size:27px;
+    line-height:1.5;
+    font-weight:600;
+    max-width: 540px;
+    margin: 0 0 8px;
+  }
+  #screen-select .lede-sub{
+    color: var(--text-muted);
+    font-size:15px;
+    margin-bottom:36px;
+    max-width:480px;
+    line-height:1.6;
+  }
+  .subject-grid{
+    display:grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap:16px;
+  }
+  @media (max-width: 640px){
+    .subject-grid{ grid-template-columns: 1fr; }
+  }
+  .subject-card{
+    background: var(--surface);
+    border:1px solid var(--border);
+    border-radius: var(--radius);
+    padding:24px 20px;
+    cursor:pointer;
+    text-align:left;
+    color: var(--text);
+    font-family:inherit;
+    transition: border-color .18s ease, transform .18s ease, background .18s ease;
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+    position:relative;
+    overflow:hidden;
+  }
+  .subject-card:hover{
+    border-color: var(--accent);
+    transform: translateY(-3px);
+    background: var(--surface-2);
+  }
+  .subject-card:focus-visible{
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .subject-card .glyph{
+    font-family:'Noto Serif Bengali', serif;
+    font-size:22px;
+    color: var(--accent);
+    width:40px; height:40px;
+    display:flex; align-items:center; justify-content:center;
+    border:1px solid var(--border);
+    border-radius:8px;
+  }
+  .subject-card .name{
+    font-family:'Noto Serif Bengali', serif;
+    font-size:18px;
+    font-weight:600;
+  }
+  .subject-card .meta{
+    font-size:12.5px;
+    color: var(--text-muted);
+    font-family:'IBM Plex Mono', monospace;
+    letter-spacing:0.3px;
+  }
+
+  /* ---------- QUIZ ---------- */
+  #screen-quiz{ display:none; }
+  .quiz-top{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:14px;
+    margin-bottom:18px;
+  }
+  @media (max-width: 480px){
+    .quiz-top{ flex-wrap:wrap; row-gap:8px; }
+  }
+  .quiz-subject-label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px;
+    color: var(--accent);
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+  }
+  .quiz-count{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+    color: var(--text-muted);
+  }
+  .quiz-timer{
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .quiz-timer .clock-icon{
+    width:15px; height:15px;
+    border:1.5px solid var(--accent);
+    border-radius:50%;
+    position:relative;
+    flex-shrink:0;
+  }
+  .quiz-timer .clock-icon::before{
+    content:'';
+    position:absolute;
+    top:2px; left:6px;
+    width:1.5px; height:5px;
+    background: var(--accent);
+  }
+  .quiz-timer #timerText{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:14px;
+    font-weight:600;
+    color: var(--accent);
+    letter-spacing:0.5px;
+    min-width:44px;
+  }
+  .quiz-timer.low #timerText{ color: var(--wrong); }
+  .quiz-timer.low .clock-icon{ border-color: var(--wrong); }
+  .quiz-timer.low .clock-icon::before{ background: var(--wrong); }
+  .progress-track{
+    height:3px;
+    background: var(--border);
+    border-radius:2px;
+    overflow:hidden;
+    margin-bottom:32px;
+  }
+  .progress-fill{
+    height:100%;
+    background: var(--accent);
+    transition: width .3s ease;
+  }
+  .question-text{
+    font-family:'Noto Serif Bengali', serif;
+    font-size:21px;
+    line-height:1.6;
+    font-weight:600;
+    margin-bottom:28px;
+  }
+  .options{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    margin-bottom: 28px;
+  }
+  .option{
+    text-align:left;
+    background: var(--surface);
+    border:1px solid var(--border);
+    color: var(--text);
+    padding:15px 18px;
+    border-radius:10px;
+    font-family:'Hind Siliguri', sans-serif;
+    font-size:15.5px;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    transition: border-color .15s ease, background .15s ease;
+  }
+  .option:hover{ border-color: var(--accent); }
+  .option .letter{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px;
+    color: var(--text-muted);
+    border:1px solid var(--border);
+    width:24px; height:24px;
+    border-radius:6px;
+    display:flex; align-items:center; justify-content:center;
+    flex-shrink:0;
+  }
+  .option.selected{ border-color: var(--accent); background: var(--accent-soft); }
+  .option.selected .letter{ border-color: var(--accent); color: var(--accent); }
+  .option.correct{ border-color: var(--correct); background: var(--correct-soft); }
+  .option.correct .letter{ border-color: var(--correct); color: var(--correct); }
+  .option.wrong{ border-color: var(--wrong); background: var(--wrong-soft); }
+  .option.wrong .letter{ border-color: var(--wrong); color: var(--wrong); }
+  .option:disabled{ cursor:default; }
+
+  .explain-box{
+    display:none;
+    background: var(--surface-2);
+    border-left:3px solid var(--accent);
+    padding:14px 16px;
+    border-radius: 0 8px 8px 0;
+    font-size:14.5px;
+    color: var(--text-muted);
+    line-height:1.7;
+    margin-bottom:24px;
+  }
+  .explain-box .label{
+    color: var(--accent);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    display:block;
+    margin-bottom:6px;
+  }
+
+  .btn{
+    font-family:'Hind Siliguri', sans-serif;
+    font-weight:600;
+    font-size:15px;
+    padding:13px 26px;
+    border-radius:9px;
+    border:1px solid var(--accent);
+    background: var(--accent);
+    color: #0D1117;
+    cursor:pointer;
+    transition: opacity .15s ease, transform .15s ease;
+  }
+  .btn:hover{ opacity:0.9; }
+  .btn:disabled{
+    opacity:0.35;
+    cursor:not-allowed;
+  }
+  .btn.ghost{
+    background:transparent;
+    color: var(--text);
+    border:1px solid var(--border);
+  }
+  .btn.ghost:hover{ border-color: var(--accent); color: var(--accent); opacity:1;}
+  .quiz-actions{ display:flex; justify-content:flex-end; }
+
+  /* ---------- RESULT ---------- */
+  #screen-result{ display:none; }
+  .report-head{
+    display:flex;
+    align-items:center;
+    gap:22px;
+    background: var(--surface);
+    border:1px solid var(--border);
+    border-radius: var(--radius);
+    padding:28px;
+    margin-bottom:32px;
+  }
+  .grade-seal{
+    width:84px; height:84px;
+    border-radius:50%;
+    border:2px solid var(--accent);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Source Serif 4', 'Noto Serif Bengali', serif;
+    font-weight:700;
+    font-size:30px;
+    color: var(--accent);
+    background: var(--accent-soft);
+    flex-shrink:0;
+    animation: stampIn .5s cubic-bezier(.2,1.4,.4,1);
+  }
+  @keyframes stampIn{
+    0%{ transform: scale(1.8) rotate(-8deg); opacity:0; }
+    100%{ transform: scale(1) rotate(0deg); opacity:1; }
+  }
+  .report-body .report-title{
+    font-family:'Noto Serif Bengali', serif;
+    font-size:19px;
+    font-weight:600;
+    margin-bottom:4px;
+  }
+  .report-body .report-score{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:14px;
+    color: var(--text-muted);
+  }
+  .report-body .report-score b{ color: var(--text); }
+
+  .review-item{
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:18px 20px;
+    margin-bottom:14px;
+    background: var(--surface);
+  }
+  .review-item .rq{
+    font-family:'Noto Serif Bengali', serif;
+    font-size:15.5px;
+    font-weight:600;
+    margin-bottom:12px;
+    display:flex;
+    gap:10px;
+  }
+  .review-item .rq .tag{
+    flex-shrink:0;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    padding:2px 8px;
+    border-radius:5px;
+    height:fit-content;
+    margin-top:3px;
+    letter-spacing:0.5px;
+  }
+  .tag.ok{ background: var(--correct-soft); color: var(--correct); }
+  .tag.no{ background: var(--wrong-soft); color: var(--wrong); }
+  .review-item .rline{
+    font-size:14px;
+    margin-bottom:4px;
+    color: var(--text-muted);
+  }
+  .review-item .rline b{ color: var(--text); font-weight:600; }
+  .review-item .rexplain{
+    margin-top:10px;
+    font-size:14px;
+    color: var(--text-muted);
+    line-height:1.7;
+    border-top:1px solid var(--border);
+    padding-top:10px;
+  }
+  .result-actions{
+    display:flex;
+    gap:12px;
+    margin-top:28px;
+  }
+  footer.site{
+    text-align:center;
+    color: var(--text-muted);
+    font-size:12px;
+    margin-top:56px;
+    font-family:'IBM Plex Mono', monospace;
+    letter-spacing:0.5px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="site">
+    <div class="seal">BYK</div>
+    <div class="brand-text">
+      <div class="title">Build Your Knowledge</div>
+      <div class="sub">সময়ভিত্তিক MCQ পরীক্ষা</div>
+    </div>
+  </header>
+
+  <!-- SUBJECT SELECT -->
+  <section id="screen-select">
+    <div class="lede">একটি বিষয় বেছে নাও, পরীক্ষা দাও, প্রতিটি উত্তরের ব্যাখ্যা পড়ো।</div>
+    <div class="lede-sub">প্রতিটি বিষয়ে ২০টি করে প্রশ্ন, সময় মাত্র ১০ মিনিট। পরীক্ষা শেষ হলেই সাথে সাথে তোমার গ্রেড আর প্রতিটি প্রশ্নের পূর্ণ বিশ্লেষণ পেয়ে যাবে।</div>
+    <div class="subject-grid" id="subjectGrid"></div>
+  </section>
+
+  <!-- QUIZ -->
+  <section id="screen-quiz">
+    <div class="quiz-top">
+      <span class="quiz-subject-label" id="quizSubjectLabel"></span>
+      <span class="quiz-count" id="quizCount"></span>
+      <span class="quiz-timer" id="quizTimer"><span class="clock-icon"></span><span id="timerText">১০:০০</span></span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="question-text" id="questionText"></div>
+    <div class="options" id="optionsBox"></div>
+    <div class="explain-box" id="explainBox">
+      <span class="label">ব্যাখ্যা</span>
+      <span id="explainText"></span>
+    </div>
+    <div class="quiz-actions">
+      <button class="btn" id="nextBtn" disabled>পরের প্রশ্ন</button>
+    </div>
+  </section>
+
+  <!-- RESULT -->
+  <section id="screen-result">
+    <div class="report-head">
+      <div class="grade-seal" id="gradeSeal">A</div>
+      <div class="report-body">
+        <div class="report-title" id="reportTitle">চমৎকার হয়েছে।</div>
+        <div class="report-score" id="reportScore"><b>0</b>/১০ সঠিক</div>
+      </div>
+    </div>
+    <div id="reviewList"></div>
+    <div class="result-actions">
+      <button class="btn" id="retakeBtn">আবার পরীক্ষা দাও</button>
+      <button class="btn ghost" id="chooseBtn">অন্য বিষয় বেছে নাও</button>
+    </div>
+  </section>
+
+  <footer class="site">BUILD YOUR KNOWLEDGE — শেখো, যাচাই করো, এগিয়ে যাও</footer>
+</div>
+
+<script>
+const SUBJECTS = {
+  science: {
+    name: "বিজ্ঞান",
+    glyph: "বি",
+    questions: [
+      { q:"কোষের শক্তিঘর (পাওয়ারহাউস) কাকে বলা হয়?", options:["নিউক্লিয়াস","মাইটোকন্ড্রিয়া","রাইবোজোম","গলজি বডি"], correct:1, explain:"মাইটোকন্ড্রিয়া কোষীয় শ্বসনের মাধ্যমে ATP তৈরি করে, যা কোষের কাজের জন্য শক্তি জোগায়।" },
+      { q:"সালোকসংশ্লেষণের জন্য উদ্ভিদ বায়ুমণ্ডল থেকে কোন গ্যাস গ্রহণ করে?", options:["অক্সিজেন","নাইট্রোজেন","কার্বন ডাই অক্সাইড","হাইড্রোজেন"], correct:2, explain:"উদ্ভিদ কার্বন ডাই অক্সাইড গ্রহণ করে এবং সূর্যালোকের সাহায্যে পানির সাথে মিশিয়ে গ্লুকোজ ও অক্সিজেন তৈরি করে।" },
+      { q:"সোডিয়ামের রাসায়নিক প্রতীক কী?", options:["So","Na","Sd","Sn"], correct:1, explain:"সোডিয়ামের প্রতীক Na এসেছে এর ল্যাটিন নাম 'Natrium' থেকে।" },
+      { q:"কোন গ্রহকে লাল গ্রহ বলা হয়?", options:["শুক্র","বৃহস্পতি","মঙ্গল","শনি"], correct:2, explain:"মঙ্গল গ্রহের পৃষ্ঠে আয়রন অক্সাইড (মরিচা) থাকার কারণে এটি লাল দেখায়।" },
+      { q:"কোন বল বস্তুকে পৃথিবীর কেন্দ্রের দিকে টানে?", options:["চুম্বকত্ব","মহাকর্ষ","ঘর্ষণ","টান (Tension)"], correct:1, explain:"মহাকর্ষ হলো ভরের মধ্যে আকর্ষণ বল, যা বস্তুকে পৃথিবীর কেন্দ্রের দিকে টানে।" },
+      { q:"কোনো মৌলের সবচেয়ে ছোট একক, যা তার ধর্ম বজায় রাখে, তাকে কী বলে?", options:["অণু","ইলেকট্রন","পরমাণু","যৌগ"], correct:2, explain:"পরমাণু হলো পদার্থের মূল একক, যা একটি মৌলের রাসায়নিক পরিচয় বজায় রাখে।" },
+      { q:"মানবদেহে কোন অঙ্গ সারা শরীরে রক্ত পাম্প করে?", options:["ফুসফুস","যকৃত","বৃক্ক","হৃৎপিণ্ড"], correct:3, explain:"হৃৎপিণ্ড একটি পেশিবহুল পাম্প, যা রক্তনালীর মাধ্যমে সারা শরীরে রক্ত সঞ্চালন করে।" },
+      { q:"টানটান রাবার ব্যান্ডে কোন ধরনের শক্তি জমা থাকে?", options:["গতিশক্তি","স্থিতিশক্তি","তাপশক্তি","রাসায়নিক শক্তি"], correct:1, explain:"টানটান রাবার ব্যান্ডে স্থিতিশক্তি জমা থাকে, যা ছেড়ে দিলে গতিশক্তিতে রূপান্তরিত হয়।" },
+      { q:"এর মধ্যে কোনটি নবায়নযোগ্য শক্তির উৎস?", options:["কয়লা","প্রাকৃতিক গ্যাস","সৌরশক্তি","পেট্রোলিয়াম"], correct:2, explain:"সৌরশক্তি নবায়নযোগ্য, কারণ সূর্যালোক ক্রমাগত পাওয়া যায়, অন্যদিকে জীবাশ্ম জ্বালানি সীমিত।" },
+      { q:"উদ্ভিদ নিজের খাদ্য তৈরি করতে কোন প্রক্রিয়া ব্যবহার করে?", options:["শ্বসন","সালোকসংশ্লেষণ","পরিপাক","গাঁজন"], correct:1, explain:"সালোকসংশ্লেষণের মাধ্যমে উদ্ভিদ আলোক শক্তিকে গ্লুকোজ আকারে রাসায়নিক শক্তিতে রূপান্তর করে।" },
+      { q:"পানির রাসায়নিক সংকেত কী?", options:["H2O","CO2","O2","NaCl"], correct:0, explain:"পানির অণু দুটি হাইড্রোজেন পরমাণু ও একটি অক্সিজেন পরমাণু নিয়ে গঠিত, তাই সংকেত H2O।" },
+      { q:"একজন প্রাপ্তবয়স্ক মানুষের দেহে সাধারণত কতটি হাড় থাকে?", options:["১৮৬","২০৬","২১৬","২২৬"], correct:1, explain:"প্রাপ্তবয়স্ক মানবদেহে সাধারণত ২০৬টি হাড় থাকে।" },
+      { q:"শূন্য মাধ্যমে আলোর গতি প্রায় কত?", options:["৩ লক্ষ কিমি/সে","৩ হাজার কিমি/সে","৩০ হাজার কিমি/সে","৩ কোটি কিমি/সে"], correct:0, explain:"শূন্য মাধ্যমে আলোর গতি প্রায় সেকেন্ডে ৩ লক্ষ কিলোমিটার।" },
+      { q:"আধুনিক পর্যায় সারণিতে মৌলগুলো কীসের ক্রম অনুসারে সাজানো?", options:["পারমাণবিক ভর","পারমাণবিক সংখ্যা","ঘনত্ব","স্ফুটনাঙ্ক"], correct:1, explain:"আধুনিক পর্যায় সারণি মৌলের পারমাণবিক সংখ্যা অনুযায়ী সাজানো হয়।" },
+      { q:"DNA শব্দের পূর্ণরূপ কী?", options:["Deoxyribonucleic Acid","Dinucleic Acid","Dual Nuclear Acid","Deoxyribose Nitrogen Acid"], correct:0, explain:"DNA-এর পূর্ণরূপ হলো Deoxyribonucleic Acid, যা জীবের বংশগতির তথ্য বহন করে।" },
+      { q:"সৌরজগতের বৃহত্তম গ্রহ কোনটি?", options:["শনি","বৃহস্পতি","ইউরেনাস","নেপচুন"], correct:1, explain:"বৃহস্পতি সৌরজগতের সবচেয়ে বড় গ্রহ, আকারে পৃথিবীর চেয়ে অনেক গুণ বড়।" },
+      { q:"মানুষের রক্তের প্রধান গ্রুপ কয়টি?", options:["দুই","তিন","চার","পাঁচ"], correct:2, explain:"মানুষের রক্ত প্রধানত চারটি গ্রুপে বিভক্ত: A, B, AB এবং O।" },
+      { q:"শব্দ কোন মাধ্যমে ভ্রমণ করতে পারে না?", options:["বায়ু","পানি","কঠিন পদার্থ","শূন্যস্থান"], correct:3, explain:"শব্দ চলাচলের জন্য মাধ্যম প্রয়োজন, তাই শূন্যস্থানে (vacuum) শব্দ ভ্রমণ করতে পারে না।" },
+      { q:"ভিটামিন সি-এর অভাবে কোন রোগ হয়?", options:["রাতকানা","স্কার্ভি","রিকেটস","বেরিবেরি"], correct:1, explain:"ভিটামিন সি-এর অভাবে মাড়ি দুর্বল হয়ে স্কার্ভি রোগ হয়।" },
+      { q:"নিচের কোনটি অধাতু?", options:["লোহা","তামা","অক্সিজেন","সোনা"], correct:2, explain:"অক্সিজেন একটি অধাতু, যেখানে বাকি তিনটি ধাতু।" }
+    ]
+  },
+  math: {
+    name: "গণিত",
+    glyph: "গ",
+    questions: [
+      { q:"৭ × ৮ = কত?", options:["৫৪","৫৬","৬৪","৪৮"], correct:1, explain:"৭ কে ৮ দিয়ে গুণ করলে ফলাফল হয় ৫৬।" },
+      { q:"π (পাই)-এর মান দুই দশমিক স্থান পর্যন্ত কত?", options:["৩.১৪","৩.৪১","৩.১২","৩.১৬"], correct:0, explain:"পাই হলো বৃত্তের পরিধি ও ব্যাসের অনুপাত, যার মান প্রায় ৩.১৪।" },
+      { q:"x-এর মান নির্ণয় করো: 2x + 6 = 14", options:["৩","৪","৫","৬"], correct:1, explain:"দুই পাশ থেকে ৬ বিয়োগ করলে পাওয়া যায় 2x = 8, তারপর ২ দিয়ে ভাগ করলে x = ৪।" },
+      { q:"৮১-এর বর্গমূল কত?", options:["৭","৮","৯","১০"], correct:2, explain:"৯ × ৯ = ৮১, তাই ৮১-এর বর্গমূল হলো ৯।" },
+      { q:"একটি সমকোণে কত ডিগ্রি থাকে?", options:["৪৫","৯০","১৮০","৩৬০"], correct:1, explain:"সমকোণ ঠিক ৯০ ডিগ্রি পরিমাপের হয়।" },
+      { q:"২০০-এর ১৫% কত?", options:["২০","২৫","৩০","৩৫"], correct:2, explain:"২০০-এর ১৫% হিসাব করা হয় 0.15 × 200 = ৩০।" },
+      { q:"৬ একক বাহুবিশিষ্ট একটি বর্গক্ষেত্রের পরিসীমা কত?", options:["১২","১৮","২৪","৩৬"], correct:2, explain:"বর্গক্ষেত্রের পরিসীমা = ৪ × বাহুর দৈর্ঘ্য, তাই ৪ × ৬ = ২৪।" },
+      { q:"এর মধ্যে কোনটি একটি মৌলিক সংখ্যা?", options:["২১","২৭","২৯","৩৩"], correct:2, explain:"২৯-এর ১ এবং নিজে ছাড়া অন্য কোনো ভাজক নেই, তাই এটি একটি মৌলিক সংখ্যা।" },
+      { q:"৩/৪ কে দশমিকে প্রকাশ করলে কত হয়?", options:["০.৩৪","০.৭৫","০.৪৩","০.৬৬"], correct:1, explain:"৩ কে ৪ দিয়ে ভাগ করলে পাওয়া যায় ০.৭৫।" },
+      { q:"এই ধারার পরবর্তী সংখ্যাটি কী: ২, ৪, ৮, ১৬, ...?", options:["১৮","২৪","৩২","২০"], correct:2, explain:"প্রতিটি সংখ্যা আগেরটির দ্বিগুণ, তাই ১৬ × ২ = ৩২।" },
+      { q:"১২ এবং ১৮-এর গরিষ্ঠ সাধারণ গুণনীয়ক (গ.সা.গু) কত?", options:["৪","৬","৮","৯"], correct:1, explain:"১২ ও ১৮-এর সাধারণ গুণনীয়কগুলোর মধ্যে বৃহত্তমটি হলো ৬।" },
+      { q:"৫! (৫ ফ্যাক্টরিয়াল)-এর মান কত?", options:["২০","৬০","১২০","২৪"], correct:2, explain:"৫! = ৫ × ৪ × ৩ × ২ × ১ = ১২০।" },
+      { q:"একটি ত্রিভুজের তিন কোণের সমষ্টি কত ডিগ্রি?", options:["৯০","১৮০","২৭০","৩৬০"], correct:1, explain:"যেকোনো ত্রিভুজের অন্তঃকোণগুলোর সমষ্টি সর্বদা ১৮০ ডিগ্রি।" },
+      { q:"3x − 5 = 16 হলে x-এর মান কত?", options:["৫","৬","৭","৮"], correct:2, explain:"উভয় পাশে ৫ যোগ করলে পাওয়া যায় 3x = ২১, তারপর ৩ দিয়ে ভাগ করলে x = ৭।" },
+      { q:"১ থেকে ১০ পর্যন্ত সংখ্যাগুলোর সমষ্টি কত?", options:["৪৫","৫০","৫৫","৬০"], correct:2, explain:"n(n+1)/2 সূত্র অনুযায়ী ১০ × ১১ ÷ ২ = ৫৫।" },
+      { q:"একটি আয়তক্ষেত্রের দৈর্ঘ্য ৮ একক ও প্রস্থ ৫ একক হলে ক্ষেত্রফল কত?", options:["১৩","২৬","৪০","৪৫"], correct:2, explain:"আয়তক্ষেত্রের ক্ষেত্রফল = দৈর্ঘ্য × প্রস্থ = ৮ × ৫ = ৪০।" },
+      { q:"০.৫-কে সরল ভগ্নাংশে প্রকাশ করলে কী হয়?", options:["১/৪","১/৩","১/২","২/৩"], correct:2, explain:"০.৫ = ৫/১০ = ১/২।" },
+      { q:"কোনো সংখ্যার ২০% যদি ৪০ হয়, তাহলে সংখ্যাটি কত?", options:["১৬০","২০০","২৪০","৮০"], correct:1, explain:"২০% = ৪০ হলে সম্পূর্ণ সংখ্যাটি = ৪০ × (১০০ ÷ ২০) = ২০০।" },
+      { q:"একটি ঘনকের প্রতিটি বাহু ৩ একক হলে আয়তন কত?", options:["৯","১৮","২৭","৩৬"], correct:2, explain:"ঘনকের আয়তন = বাহু³ = ৩ × ৩ × ৩ = ২৭।" },
+      { q:"নিচের কোনটি জোড় সংখ্যা?", options:["১৭","২৩","৩৬","৪১"], correct:2, explain:"৩৬ সংখ্যাটি ২ দ্বারা নিঃশেষে বিভাজ্য, তাই এটি জোড় সংখ্যা।" }
+    ]
+  },
+  english: {
+    name: "ইংরেজি",
+    glyph: "E",
+    questions: [
+      { q:"'Happy' শব্দটির সমার্থক শব্দ কোনটি?", options:["Joyful","Angry","Tired","Sad"], correct:0, explain:"'Joyful' মানে অত্যন্ত আনন্দিত বা খুশি অনুভব করা, তাই এটি 'happy'-এর সমার্থক শব্দ।" },
+      { q:"এই বাক্যে বিশেষ্য (noun) কোনটি: 'The dog ran quickly.'", options:["ran","quickly","dog","the"], correct:2, explain:"'Dog' হলো বিশেষ্য, যা কাজটি সম্পাদনকারী প্রাণীর নাম নির্দেশ করে।" },
+      { q:"'Go' শব্দটির অতীতকাল (past tense) কী?", options:["goed","gone","went","going"], correct:2, explain:"'Went' হলো অনিয়মিত ক্রিয়া 'go'-এর সঠিক সাধারণ অতীতকালের রূপ।" },
+      { q:"এর মধ্যে কোনটি বিশেষণ (adjective)?", options:["Quickly","Beautiful","Run","Table"], correct:1, explain:"'Beautiful' একটি বিশেষ্যকে বর্ণনা করে, তাই এটি বিশেষণ।" },
+      { q:"সঠিক বানানের শব্দটি বেছে নাও।", options:["Recieve","Receive","Receeve","Receve"], correct:1, explain:"'Receive' বানানটি 'i before e except after c' নিয়ম সঠিকভাবে মেনে চলে।" },
+      { q:"'Close the door.' — এটি কোন ধরনের বাক্য?", options:["প্রশ্নবোধক","আবেগসূচক","অনুজ্ঞাসূচক","বর্ণনামূলক"], correct:2, explain:"অনুজ্ঞাসূচক বাক্য একটি নির্দেশ বা আদেশ প্রকাশ করে, যেমন 'Close the door.'" },
+      { q:"'Ancient' শব্দটির বিপরীত শব্দ কী?", options:["Old","Modern","Historic","Aged"], correct:1, explain:"'Modern' মানে বর্তমান সময়ের, যা 'ancient'-এর বিপরীত।" },
+      { q:"এর মধ্যে কোনটি সংযোজক (conjunction)?", options:["But","Quickly","Under","Happy"], correct:0, explain:"'But' দুটি বাক্যাংশ বা শব্দকে যুক্ত করে, তাই এটি সংযোজক।" },
+      { q:"'Child' শব্দটির বহুবচন রূপ কী?", options:["Childs","Childes","Children","Childrens"], correct:2, explain:"'Children' হলো 'child'-এর অনিয়মিত বহুবচন রূপ।" },
+      { q:"এই বাক্যে ক্রিয়াপদ (verb) কোনটি: 'She writes a letter every day.'", options:["She","writes","letter","day"], correct:1, explain:"'Writes' বাক্যের কাজ প্রকাশ করে, তাই এটি ক্রিয়াপদ।" },
+      { q:"'Beautiful' শব্দের বিপরীত শব্দ কোনটি?", options:["Pretty","Ugly","Attractive","Lovely"], correct:1, explain:"'Ugly' মানে দেখতে খারাপ, যা 'beautiful'-এর বিপরীত।" },
+      { q:"এই বাক্যে ক্রিয়াবিশেষণ (adverb) কোনটি: 'She sings beautifully.'", options:["She","sings","beautifully","song"], correct:2, explain:"'Beautifully' ক্রিয়াপদ 'sings'-কে বর্ণনা করছে, তাই এটি ক্রিয়াবিশেষণ।" },
+      { q:"'Big' শব্দের তুলনামূলক রূপ (comparative form) কী?", options:["Bigger","Biggest","More big","Bigly"], correct:0, explain:"এক অক্ষরের বিশেষণে '-er' যোগ করে তুলনামূলক রূপ হয়, তাই 'bigger'।" },
+      { q:"নিচের কোনটি সর্বনাম (pronoun)?", options:["Run","She","Quickly","Happy"], correct:1, explain:"'She' একজন ব্যক্তির নাম প্রতিস্থাপন করে, তাই এটি সর্বনাম।" },
+      { q:"'I ___ to school every day.' — সঠিক শব্দটি বসাও।", options:["go","goes","going","gone"], correct:0, explain:"'I'-এর সাথে সাধারণ বর্তমান কালে 'go' ব্যবহৃত হয়, 'goes' নয়।" },
+      { q:"'Book' শব্দটির বহুবচন রূপ কী?", options:["Bookes","Books","Bookies","Book's"], correct:1, explain:"নিয়মিত বিশেষ্যের বহুবচনে সাধারণত '-s' যোগ হয়, তাই 'Books'।" },
+      { q:"এর মধ্যে কোনটি পূর্বসর্গ (preposition)?", options:["Under","Run","Slowly","Blue"], correct:0, explain:"'Under' স্থান নির্দেশ করে এবং বিশেষ্যের সাথে সম্পর্ক দেখায়, তাই এটি পূর্বসর্গ।" },
+      { q:"'Happy' শব্দটির বিশেষ্য রূপ (noun form) কী?", options:["Happiness","Happily","Happier","Happy-ness"], correct:0, explain:"'Happiness' হলো 'happy'-এর সঠিক বিশেষ্য রূপ।" },
+      { q:"নিচের কোনটি সঠিক বাক্য?", options:["He don't like tea.","He doesn't likes tea.","He doesn't like tea.","He not like tea."], correct:2, explain:"তৃতীয় পুরুষ একবচনে নেতিবাচক বাক্যে 'doesn't'-এর পর ক্রিয়ার মূল রূপ (like) ব্যবহৃত হয়।" },
+      { q:"'Quickly' শব্দটি কোন প্রকার শব্দ (word type)?", options:["Noun","Verb","Adverb","Adjective"], correct:2, explain:"'Quickly' ক্রিয়াকে বর্ণনা করে এবং '-ly' যুক্ত, তাই এটি ক্রিয়াবিশেষণ (adverb)।" }
+    ]
+  }
+};
+
+let currentSubjectKey = null;
+let currentIndex = 0;
+let userAnswers = [];
+let answered = false;
+
+const TIME_LIMIT_SECONDS = 10 * 60;
+let timeRemaining = TIME_LIMIT_SECONDS;
+let timerInterval = null;
+
+const banglaDigits = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+function toBn(n){
+  return String(n).split('').map(d => (d >= '0' && d <= '9') ? banglaDigits[+d] : d).join('');
+}
+
+const screenSelect = document.getElementById('screen-select');
+const screenQuiz = document.getElementById('screen-quiz');
+const screenResult = document.getElementById('screen-result');
+const subjectGrid = document.getElementById('subjectGrid');
+const quizSubjectLabel = document.getElementById('quizSubjectLabel');
+const quizCount = document.getElementById('quizCount');
+const progressFill = document.getElementById('progressFill');
+const questionText = document.getElementById('questionText');
+const optionsBox = document.getElementById('optionsBox');
+const explainBox = document.getElementById('explainBox');
+const explainText = document.getElementById('explainText');
+const nextBtn = document.getElementById('nextBtn');
+const quizTimer = document.getElementById('quizTimer');
+const timerText = document.getElementById('timerText');
+const gradeSeal = document.getElementById('gradeSeal');
+const reportTitle = document.getElementById('reportTitle');
+const reportScore = document.getElementById('reportScore');
+const reviewList = document.getElementById('reviewList');
+const retakeBtn = document.getElementById('retakeBtn');
+const chooseBtn = document.getElementById('chooseBtn');
+
+function buildSubjectGrid(){
+  subjectGrid.innerHTML = '';
+  Object.keys(SUBJECTS).forEach(key => {
+    const s = SUBJECTS[key];
+    const card = document.createElement('button');
+    card.className = 'subject-card';
+    card.innerHTML = `
+      <div class="glyph">${s.glyph}</div>
+      <div class="name">${s.name}</div>
+      <div class="meta">${toBn(s.questions.length)} টি প্রশ্ন · ১০ মিনিট</div>
+    `;
+    card.addEventListener('click', () => startQuiz(key));
+    subjectGrid.appendChild(card);
+  });
+}
+
+function startQuiz(key){
+  currentSubjectKey = key;
+  currentIndex = 0;
+  userAnswers = [];
+  answered = false;
+  screenSelect.style.display = 'none';
+  screenResult.style.display = 'none';
+  screenQuiz.style.display = 'block';
+  quizSubjectLabel.textContent = SUBJECTS[key].name;
+  renderQuestion();
+  startTimer();
+}
+
+function formatTime(totalSeconds){
+  const m = Math.floor(totalSeconds / 60);
+  const s = totalSeconds % 60;
+  return `${toBn(String(m).padStart(2,'0'))}:${toBn(String(s).padStart(2,'0'))}`;
+}
+
+function startTimer(){
+  clearInterval(timerInterval);
+  timeRemaining = TIME_LIMIT_SECONDS;
+  quizTimer.classList.remove('low');
+  timerText.textContent = formatTime(timeRemaining);
+  timerInterval = setInterval(() => {
+    timeRemaining--;
+    if(timeRemaining <= 60) quizTimer.classList.add('low');
+    if(timeRemaining <= 0){
+      timeRemaining = 0;
+      timerText.textContent = formatTime(0);
+      clearInterval(timerInterval);
+      timeUp();
+      return;
+    }
+    timerText.textContent = formatTime(timeRemaining);
+  }, 1000);
+}
+
+function timeUp(){
+  const optionEls = optionsBox.querySelectorAll('.option');
+  optionEls.forEach(el => el.disabled = true);
+  progressFill.style.width = '100%';
+  showResult();
+}
+
+function renderQuestion(){
+  answered = false;
+  const s = SUBJECTS[currentSubjectKey];
+  const q = s.questions[currentIndex];
+  quizCount.textContent = `প্রশ্ন ${toBn(currentIndex + 1)} / ${toBn(s.questions.length)}`;
+  progressFill.style.width = `${((currentIndex) / s.questions.length) * 100}%`;
+  questionText.textContent = q.q;
+  explainBox.style.display = 'none';
+  nextBtn.disabled = true;
+  nextBtn.textContent = currentIndex === s.questions.length - 1 ? 'ফলাফল দেখো' : 'পরের প্রশ্ন';
+
+  optionsBox.innerHTML = '';
+  const letters = ['A','B','C','D'];
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option';
+    btn.innerHTML = `<span class="letter">${letters[i]}</span><span>${opt}</span>`;
+    btn.addEventListener('click', () => selectAnswer(i));
+    optionsBox.appendChild(btn);
+  });
+}
+
+function selectAnswer(i){
+  if(answered) return;
+  answered = true;
+  const s = SUBJECTS[currentSubjectKey];
+  const q = s.questions[currentIndex];
+  userAnswers[currentIndex] = i;
+
+  const optionEls = optionsBox.querySelectorAll('.option');
+  optionEls.forEach((el, idx) => {
+    el.disabled = true;
+    if(idx === q.correct) el.classList.add('correct');
+    if(idx === i && i !== q.correct) el.classList.add('wrong');
+    if(idx === i) el.classList.add('selected');
+  });
+
+  explainText.textContent = q.explain;
+  explainBox.style.display = 'block';
+  nextBtn.disabled = false;
+}
+
+nextBtn.addEventListener('click', () => {
+  const s = SUBJECTS[currentSubjectKey];
+  if(currentIndex < s.questions.length - 1){
+    currentIndex++;
+    renderQuestion();
+  } else {
+    clearInterval(timerInterval);
+    progressFill.style.width = '100%';
+    showResult();
+  }
+});
+
+function showResult(){
+  screenQuiz.style.display = 'none';
+  screenResult.style.display = 'block';
+  const s = SUBJECTS[currentSubjectKey];
+  let correctCount = 0;
+  s.questions.forEach((q, i) => { if(userAnswers[i] === q.correct) correctCount++; });
+  const total = s.questions.length;
+  const pct = correctCount / total;
+
+  let grade, title;
+  if(pct === 1){ grade = 'A+'; title = 'পুরো নম্বর! অসাধারণ।'; }
+  else if(pct >= 0.8){ grade = 'A'; title = 'চমৎকার হয়েছে।'; }
+  else if(pct >= 0.6){ grade = 'B'; title = 'ভালো চেষ্টা।'; }
+  else if(pct >= 0.4){ grade = 'C'; title = 'আরেকটু উন্নতির সুযোগ আছে।'; }
+  else { grade = 'D'; title = 'আরও একবার চেষ্টা করার মতো।'; }
+
+  gradeSeal.textContent = grade;
+  reportTitle.textContent = title;
+  reportScore.innerHTML = `<b>${toBn(correctCount)}</b>/${toBn(total)} সঠিক — ${SUBJECTS[currentSubjectKey].name}`;
+
+  const letters = ['A','B','C','D'];
+  reviewList.innerHTML = '';
+  s.questions.forEach((q, i) => {
+    const wasAnswered = userAnswers[i] !== undefined;
+    const isCorrect = wasAnswered && userAnswers[i] === q.correct;
+    const item = document.createElement('div');
+    item.className = 'review-item';
+    const yourAnswerLine = wasAnswered
+      ? `<div class="rline">তোমার উত্তর: <b>${letters[userAnswers[i]]}. ${q.options[userAnswers[i]]}</b></div>`
+      : `<div class="rline">তোমার উত্তর: <b>উত্তর দেওয়া হয়নি (সময় শেষ)</b></div>`;
+    item.innerHTML = `
+      <div class="rq">
+        <span class="tag ${isCorrect ? 'ok' : 'no'}">${isCorrect ? 'সঠিক' : 'ভুল'}</span>
+        <span>${toBn(i+1)}. ${q.q}</span>
+      </div>
+      ${yourAnswerLine}
+      ${!isCorrect ? `<div class="rline">সঠিক উত্তর: <b>${letters[q.correct]}. ${q.options[q.correct]}</b></div>` : ''}
+      <div class="rexplain">${q.explain}</div>
+    `;
+    reviewList.appendChild(item);
+  });
+}
+
+retakeBtn.addEventListener('click', () => startQuiz(currentSubjectKey));
+chooseBtn.addEventListener('click', () => {
+  clearInterval(timerInterval);
+  screenResult.style.display = 'none';
+  screenSelect.style.display = 'block';
+});
+
+buildSubjectGrid();
+</script>
+</body>
+</html>
